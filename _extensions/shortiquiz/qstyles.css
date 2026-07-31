@@ -688,6 +688,10 @@
     padding-left: 0.1em;
 }
 
+.qparson__ready .sort-item button {
+    padding: 0.1em 0.3em;
+}
+
 .qparson__ready .sortable-ghost {
     opacity: 0.5 !important;
 }

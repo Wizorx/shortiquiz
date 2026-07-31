@@ -243,6 +243,24 @@ while n > 0:##
 
 :::
 
+:::{.qparson sep="##"}
+
+```python
+from ds import Stack
+st = Stack()##
+temp = input("Введите строку: ")##
+st.push(temp)##
+temp = input("Введите строку: ")##
+st.push(temp)##
+temp = input("Введите строку: ")##
+st.push(temp)##
+print("Строки в обратном порядке")##
+while st.size() > 0:##
+    print(st.pop())##
+```
+
+:::
+
 **Демо - с дистракторами:**
 
 :::{.qparson spaces=4 sep=##}

@@ -238,34 +238,39 @@ function registerSQComponents() {
         isErrorLabelVisible(line) {
             return this.isShowFeedback && line.error;
         },
-        findLIS(sequence) {
-            const n = sequence.length;
-            if (n === 0) return new Set();
+        findLCS(dest, solution) {
+            const m = dest.length;
+            const n = solution.length;
 
-            const dp = new Array(n).fill(1);
-            const prev = new Array(n).fill(-1);
+            // dp[i][j] — длина LCS для dest[0..i-1] и solution[0..j-1]
+            const dp = Array.from({ length: m + 1 }, () =>
+                Array(n + 1).fill(0),
+            );
 
-            let maxLen = 0;
-            let maxIdx = -1;
-
-            for (let i = 0; i < n; i++) {
-                for (let j = 0; j < i; j++) {
-                    if (sequence[j].id < sequence[i].id && dp[j] + 1 > dp[i]) {
-                        dp[i] = dp[j] + 1;
-                        prev[i] = j;
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    if (dest[i - 1].code === solution[j - 1].code) {
+                        dp[i][j] = dp[i - 1][j - 1] + 1;
+                    } else {
+                        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
                     }
-                }
-                if (dp[i] > maxLen) {
-                    maxLen = dp[i];
-                    maxIdx = i;
                 }
             }
 
+            // Восстановление: собираем id строк из dest, входящих в LCS
             const result = new Set();
-            let idx = maxIdx;
-            while (idx !== -1) {
-                result.add(sequence[idx].id);
-                idx = prev[idx];
+            let i = m,
+                j = n;
+            while (i > 0 && j > 0) {
+                if (dest[i - 1].code === solution[j - 1].code) {
+                    result.add(dest[i - 1].id);
+                    i--;
+                    j--;
+                } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+                    i--;
+                } else {
+                    j--;
+                }
             }
 
             return result;
@@ -285,12 +290,12 @@ function registerSQComponents() {
             }
 
             let isOrderIncorrect = false;
-            const lisCorrectIndexes = this.findLIS(this.dest);
+            const lcsCorrectIds = this.findLCS(this.dest, this.solution);
 
             this.dest.forEach((line, index) => {
                 line.error = false;
                 if (
-                    !lisCorrectIndexes.has(line.id) ||
+                    !lcsCorrectIds.has(line.id) ||
                     line.id > this.solution.length
                 ) {
                     isOrderIncorrect = true;
