@@ -1407,7 +1407,7 @@ local function render_elements(options)
 
     return {
         Div = function(div)
-            if quarto.doc.isFormat("html:js") then
+            if quarto.doc.is_format("html:js") or quarto.doc.is_format("revealjs") then
                 -- # Вопрос с одним правильным ответом # --
                 if div.classes:includes("qmulti") then -- если div содержит нужный стиль - обрабатываем разметку
                     return createQmutli(div)
