@@ -531,12 +531,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.5em;
-}
-
-.qgroup__header span {
-    font-size: 1.2rem;
-    font-weight: bold;
+    /* margin-bottom: 0.5em; */
 }
 
 .qgroup__progress_bar {
@@ -551,6 +546,35 @@
     display: flex;
     justify-content: center;
     align-items: center;
+}
+
+.qgroup__ready .markers__row{
+    display: flex;
+    gap: 0.2em;
+}
+
+.qgroup__ready .markers__row span {
+    display: inline-block;
+    text-align: center;
+    font-size: 0.9rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    line-height: 1.6em;
+    border-radius: 50%;
+    border: 2px solid var(--success-color);
+    transition: all 0.5s ease-in-out;
+}
+
+.qgroup__ready .markers__row span.current{
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.qgroup__ready .markers__row span.finish{
+    border-color: var(--success-color);
+    background-color: var(--success-color);
+    color: white;
 }
 
 .qflashcards__card {
@@ -948,9 +972,9 @@
 
 /* Кремовый фон */
 .qcard__face--front {
-    background-color: #f7f0e8;
-    background-image: linear-gradient(160deg, #fcf5ee 0%, #f7f0e8 100%);
-    color: #5d534a;
+    background-color: #3f3f3f;
+    background-image: linear-gradient(160deg, #3f3f3f 0%, #4c4c4c 100%);
+    color: #ffffff;
 }
 
 /* Кремовый фон для обратной стороны */

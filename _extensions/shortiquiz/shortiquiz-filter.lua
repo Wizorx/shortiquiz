@@ -700,6 +700,18 @@ function createQgroup(div)
         end
     end
 
+    progressMarkers = "<div class='markers__row'>"
+    for i = 0, count-1, 1 do
+        progressMarkers = progressMarkers ..
+            [[<span x-data="{i: ]]..i..[[}" 
+            :class="{
+                'finish': currentIndex > i || (currentIndex == i && isCurrentAnswerCorrect),
+                'current': currentIndex == i
+            }">
+            ]]..(i+1)..[[</span>]]
+    end
+    progressMarkers = progressMarkers .. "</div>"
+
     table.insert(group, pandoc.RawBlock("html", [[
     <div
     x-data="{
@@ -735,9 +747,10 @@ function createQgroup(div)
         }
     })"
     >
-    <div class="qgroup__header">
-        <span x-text="`]]..l10n("question")..[[ ${currentIndex + 1}/${totalSlides}`"></span>
-    <button
+    <div class="qgroup__header">]]
+        -- <span x-text="`]]..l10n("question")..[[ ${currentIndex + 1}/${totalSlides}`"></span>]]
+        .. progressMarkers ..
+    [[<button
         :class="isCurrentAnswerCorrect ? 'qgroup__pusle': ''"
         x-show="!isQuizFinished && (currentIndex + 1 < totalSlides)"
         x-transition
@@ -750,9 +763,7 @@ function createQgroup(div)
         <button x-on:click="prev">◁</button>
         <button x-on:click="next">▷</button>
     </div>
-    </div>
-    <div class="qgroup__progress_bar" :style="`width:${progress}%`">&nbsp;</div>
-    ]]))
+    </div>]]))
     table.insert(group, pandoc.Div(qList))
 
     table.insert(group, pandoc.RawBlock("html", [[
