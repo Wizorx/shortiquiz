@@ -14,7 +14,10 @@ local loc_data = {
     nextStep = "Next Step",
     showFullSolution = "Show Full Solution",
     qSpotInstruction = "Drag the numbered markers onto the image",
-    next = "Next"
+    next = "Next",
+    latexSyntaxError = "Could not read this expression. Check the brackets and commands.",
+    latexUnknownVariable = "This symbol is not expected in the answer:",
+    latexInputTitle = "Type the answer in LaTeX or as plain math, then press Enter"
   },
   ru = {
     inputPlaceholder = "Введите ответ",
@@ -29,7 +32,28 @@ local loc_data = {
     nextStep = "Следующий шаг",
     showFullSolution = "Показать всё решение",
     qSpotInstruction = "Перетащите на изображение пронумерованные маркеры",
-    next = "Далее"
+    next = "Далее",
+    latexSyntaxError = "Не удалось разобрать выражение. Проверьте скобки и команды.",
+    latexUnknownVariable = "Этот символ не ожидается в ответе:",
+    latexInputTitle = "Введите ответ в LaTeX или обычной записью и нажмите Enter"
+  },
+  pt = {
+    inputPlaceholder = "Digite a resposta",
+    checkAnswer = "Conferir",
+    incorrectNumberOfBlocks = "Número errado de blocos na solução",
+    incorrectOrderOfBlocks = "Ordem dos blocos errada",
+    incorrectIndentationOfBlocks = "Indentação errada",
+    nextQuestion = "Próxima pergunta",
+    question = "Pergunta",
+    getAHint = "Mostrar o próximo passo",
+    solution = "Ver a solução",
+    nextStep = "Próximo passo",
+    showFullSolution = "Mostrar a solução inteira",
+    qSpotInstruction = "Arraste os marcadores numerados para a imagem",
+    next = "Continuar",
+    latexSyntaxError = "Não consegui ler a expressão. Confira os parênteses e os comandos.",
+    latexUnknownVariable = "Este símbolo não era esperado na resposta:",
+    latexInputTitle = "Digite a resposta em LaTeX ou em notação comum e aperte Enter"
   }
 }
 -- // END OF LOCALIZATION STRINGS //

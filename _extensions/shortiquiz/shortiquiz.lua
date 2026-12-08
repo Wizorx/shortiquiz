@@ -3,6 +3,78 @@ local EXTENSION_NAME = "shortiquiz"
 local utils = require("./utils")
 local l10n  = require("./localize")
 
+-- qinput with latex=true: the student types LaTeX (or plain math), sees it
+-- rendered while typing, and the answer is checked by value (see latex-math.js).
+--
+--   {{< qinput "\frac{\sqrt{3}}{2}" latex=true >}}
+--   {{< qinput "\frac{\hbar}{2}\cos\theta" latex=true vars="hbar,theta" >}}
+--   {{< qinput "1/8 ;; 0.125" latex=true check="numeric" tol=0.001 >}}
+--
+-- kwargs: sep (separator of accepted answers, default ";;"), check
+-- ("auto" | "numeric" | "expr" | "exact"), vars, tol, show, hints, size, gate.
+local function latexInput(args, kwargs)
+  local lang = pandoc.utils.stringify(quarto.metadata.get("lang"))
+  l10n.load(lang)
+
+  local raw = pandoc.utils.stringify(args[1] or "")
+  local sep = pandoc.utils.stringify(kwargs["sep"])
+  if sep == "" then sep = ";;" end
+  local answers = utils.splitPlain(raw, sep)
+
+  local check = pandoc.utils.stringify(kwargs["check"])
+  if check == "" then check = "auto" end
+  local vars = utils.splitPlain(pandoc.utils.stringify(kwargs["vars"]), ",")
+  local tol = pandoc.utils.stringify(kwargs["tol"])
+  local show = pandoc.utils.stringify(kwargs["show"])
+  if show == "" then show = answers[1] or "" end
+  local hintsText = pandoc.utils.stringify(kwargs["hints"])
+  local size = pandoc.utils.stringify(kwargs["size"])
+  if size == "" then size = "18" end
+  local g = pandoc.utils.stringify(kwargs["gate"])
+
+  local html = [[
+    <span class="qlatex" x-data="qlatex"
+      data-gate="]] .. utils.escapeAttr(g) .. [["
+      data-answers="]] .. utils.escapeAttr(utils.jsonStringArray(answers)) .. [["
+      data-vars="]] .. utils.escapeAttr(utils.jsonStringArray(vars)) .. [["
+      data-check="]] .. utils.escapeAttr(check) .. [["
+      data-tol="]] .. utils.escapeAttr(tol) .. [["
+      data-show="]] .. utils.escapeAttr(show) .. [["
+      data-msg-syntax="]] .. utils.escapeAttr(l10n("latexSyntaxError")) .. [["
+      data-msg-var="]] .. utils.escapeAttr(l10n("latexUnknownVariable")) .. [[">
+    <span class="qinput__container qlatex__container" x-show="questionVisibility" x-transition>
+      <input type="text" size="]] .. utils.escapeAttr(size) .. [[" x-model="draft"
+        x-on:change="submit()" placeholder="???" title="]] .. utils.escapeAttr(l10n("latexInputTitle")) .. [["
+        spellcheck="false" autocomplete="off" autocapitalize="off"/>
+      <span class="qinput__warning" x-show="wrong" x-cloak x-transition> <span :class="{ 'shake-head': isShakeHead }">x</span> </span>]]
+
+  if hintsText ~= "" then
+    local tipId = utils.RandomStringID(8)
+    html = html .. [[<span x-show="hints" x-transition x-cloak id="]] .. tipId .. [[" class="qinput__tooltip">
+            <span class="pulse">?</span>
+          </span>
+          <script>
+          tippy('#]] .. tipId .. [[', {
+              content: "]] .. utils.escapeJsString(hintsText) .. [[",
+              theme: "qhint",
+              maxWidth: 250,
+              hideOnClick: false,
+              onMount(instance) {
+                  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([instance.popper]);
+              },
+          });
+          </script>]]
+  end
+
+  html = html .. [[</span>
+    <span class="qlatex__preview" x-ref="preview" x-show="questionVisibility && draft.trim() !== ''" x-cloak></span>
+    <span class="qlatex__error" x-show="questionVisibility && errorMessage !== ''" x-text="errorMessage" x-cloak></span>
+    <span :class="attempt === 1 ? 'q__answer_first_try' : 'q__answer'" x-ref="answer" x-show="answerVisibility" x-cloak x-transition.delay.200ms></span>
+    </span>]]
+
+  return pandoc.RawInline('html', html)
+end
+
 
 return {
   ['qselect'] = function(args, kwargs, meta)
@@ -59,6 +131,9 @@ return {
   end,
   ['qinput'] = function(args, kwargs, meta)
     utils.writeEnvironments()
+    if pandoc.utils.stringify(kwargs["latex"]) == "true" then
+      return latexInput(args, kwargs)
+    end
     local correctAnswer = utils.escapeHtmlDataAttribute(args[1])
     local showText = utils.escapeHtmlDataAttribute(pandoc.utils.stringify(kwargs["show"]))
     local hintsText = pandoc.utils.stringify(kwargs["hints"])
@@ -97,7 +172,7 @@ return {
 
           <script>
           tippy('#]] .. tipId .. [[', {
-              content: "]] .. hintsText .. [[",
+              content: "]] .. utils.escapeJsString(hintsText) .. [[",
               theme: "qhint",
               maxWidth: 250,
               hideOnClick: false,

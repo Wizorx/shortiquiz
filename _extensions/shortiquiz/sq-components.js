@@ -155,6 +155,103 @@ function registerSQComponents() {
         },
     }));
 
+    // qinput with latex=true (math typed in LaTeX, checked by value)
+    Alpine.data("qlatex", () => ({
+        draft: "",
+        answer: "",
+        isCorrect: false,
+        attempt: 0,
+        errorMessage: "",
+        isShakeHead: false,
+        cfg: null,
+        gate: "",
+        _previewTimer: null,
+        get answerVisibility() {
+            return this.isCorrect;
+        },
+        get questionVisibility() {
+            return !this.isCorrect;
+        },
+        get wrong() {
+            return (
+                this.attempt > 0 &&
+                !this.isCorrect &&
+                this.answer !== "" &&
+                this.errorMessage === ""
+            );
+        },
+        get hints() {
+            return this.wrong && this.attempt >= 3;
+        },
+        init() {
+            const d = this.$el.dataset;
+            const parseList = (s) => {
+                try {
+                    return JSON.parse(s || "[]");
+                } catch (e) {
+                    return [];
+                }
+            };
+            this.gate = d.gate || "";
+            this.cfg = {
+                answers: parseList(d.answers),
+                vars: parseList(d.vars),
+                mode: d.check || "auto",
+                tol: d.tol === "" || d.tol === undefined ? null : Number(d.tol),
+                show: d.show || "",
+                msgSyntax: d.msgSyntax || "?",
+                msgVar: d.msgVar || "?",
+            };
+            this.$watch("draft", (value) => {
+                if (this.errorMessage) this.errorMessage = "";
+                clearTimeout(this._previewTimer);
+                this._previewTimer = setTimeout(() => {
+                    if (value.trim() !== "")
+                        QLatex.render(this.$refs.preview, value);
+                }, 250);
+            });
+        },
+        submit() {
+            const val = this.draft.trim();
+            if (val === "" || this.isCorrect) return;
+            let correct = false;
+            try {
+                correct = QLatex.check(val, this.cfg);
+                this.errorMessage = "";
+            } catch (e) {
+                if (e && e.kind === "unknownVar") {
+                    this.errorMessage = this.cfg.msgVar + " " + e.detail;
+                } else {
+                    this.errorMessage = this.cfg.msgSyntax;
+                }
+                this.shake();
+                return; // a typo is not counted as an attempt
+            }
+            this.answer = val;
+            this.attempt++;
+            this.isCorrect = correct;
+            if (correct) {
+                this.$nextTick(() =>
+                    QLatex.render(this.$refs.answer, this.cfg.show)
+                );
+            } else {
+                this.shake();
+            }
+            this.$dispatch("answer-notification", {
+                isCorrect: this.isCorrect,
+                type: "qinput",
+                gate: this.gate,
+                attempt: this.attempt,
+            });
+        },
+        shake() {
+            this.isShakeHead = true;
+            setTimeout(() => {
+                this.isShakeHead = false;
+            }, 600);
+        },
+    }));
+
     Alpine.data("qnext", (gate = "") => ({
         isVisible: true,
         options: {

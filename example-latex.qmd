@@ -1,0 +1,40 @@
+---
+title: "LaTeX answers"
+lang: en
+format:
+  html:
+    html-math-method: mathjax
+filters:
+  - shortiquiz
+---
+
+Add `latex=true` to `qinput` to accept answers typed in LaTeX (or plain math such as `sqrt(3)/2`).
+The answer is checked by value, so any equivalent form is accepted.
+
+## Numbers
+
+$\cos(\pi/6) =$ {{< qinput "\frac{\sqrt{3}}{2}" latex=true >}}
+
+$e^{i\pi} =$ {{< qinput "-1" latex=true >}}
+
+Rounded answers: $-\frac{1+\sqrt3}{3} \approx$ {{< qinput "-(1+\sqrt3)/3" latex=true tol="0.01" >}}
+
+## Expressions with variables
+
+$\langle S_z \rangle$ for a spin-1/2 along direction $\theta$:
+{{< qinput "\frac{\hbar}{2}\cos\theta" latex=true vars="hbar,theta" hints="Write it with \hbar and \theta" >}}
+
+Two accepted answers, separated by `;;`:
+{{< qinput "\frac{\hbar}{\sqrt2};;-\frac{\hbar}{\sqrt2}" latex=true vars="hbar" show="\pm\frac{\hbar}{\sqrt2}" >}}
+
+## Exact match
+
+Type the exponent form exactly: {{< qinput "x^{2}" latex=true check="exact" >}}
+
+## Inside a gate
+
+{{< qinput "\frac{1}{8}" latex=true gate="g1" >}}
+
+::: {.qgate name="g1"}
+Unlocked after the fraction above is answered.
+:::

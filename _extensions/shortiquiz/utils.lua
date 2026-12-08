@@ -15,6 +15,7 @@ function M.writeEnvironments()
             version = "1.0.0",
             scripts = {
                 { path = "plain-draggable.min.js" },
+                { path = "latex-math.js" },
                 { path = "sq-components.js" },
             }
         })
@@ -95,4 +96,67 @@ function M.css_style(str)
     return string.format("style=\"top: %s%%; left: %s%%; width: %s%%; height: %s%%\"", top, left, width, height)
 end
 
+-- escape a string for use inside a JavaScript string literal (single or double quotes)
+function M.escapeJsString(str)
+    local map = {
+        ["\\"] = "\\\\",
+        ['"'] = '\\"',
+        ["'"] = "\\'",
+        ["\n"] = "\\n",
+        ["\r"] = "\\r",
+        ["<"] = "\\u003c",
+    }
+    return (str:gsub("[\\\"'\n\r<]", map))
+end
+
+-- encode a list of strings as a JSON array of strings
+function M.jsonStringArray(list)
+    local map = {
+        ["\\"] = "\\\\",
+        ['"'] = '\\"',
+        ["\n"] = "\\n",
+        ["\r"] = "\\r",
+        ["\t"] = "\\t",
+    }
+    local parts = {}
+    for _, item in ipairs(list) do
+        local esc = item:gsub("[\\\"\n\r\t]", map)
+        table.insert(parts, '"' .. esc .. '"')
+    end
+    return "[" .. table.concat(parts, ",") .. "]"
+end
+
+-- split a string on a plain (non-pattern) separator; trims parts, drops empty ones
+function M.splitPlain(str, sep)
+    local res = {}
+    local start = 1
+    while true do
+        local i, j = string.find(str, sep, start, true)
+        local piece
+        if i == nil then
+            piece = str:sub(start)
+        else
+            piece = str:sub(start, i - 1)
+        end
+        piece = piece:gsub("^%s+", ""):gsub("%s+$", "")
+        if piece ~= "" then table.insert(res, piece) end
+        if i == nil then break end
+        start = j + 1
+    end
+    return res
+end
+
+-- escape the characters that are special inside an HTML attribute value
+function M.escapeAttr(str)
+    local map = {
+        ["&"] = "&amp;",
+        ["<"] = "&lt;",
+        [">"] = "&gt;",
+        ['"'] = "&quot;",
+        ["'"] = "&#39;",
+    }
+    return (str:gsub("[&<>\"']", map))
+end
+
 return M
+

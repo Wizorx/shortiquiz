@@ -17,7 +17,7 @@ After installation, shortcodes will be available immediately, while filters will
 
 ## Localization
 
-To localize the extension's UI elements, specify the `lang` attribute in YAML. English is used by default. Russian is also available:
+To localize the extension's UI elements, specify the `lang` attribute in YAML. English is used by default. Russian (`ru`) and Portuguese (`pt`) are also available:
 
 ```yaml
 lang: ru
@@ -85,6 +85,30 @@ Consider a PWM signal with a 50% duty cycle. If the reference voltage is 5 V, th
 ```markdown
 Enter a number from 8 to 12: {{< qinput 10 tol=2 >}}.
 ```
+
+### `qinput` with LaTeX answers (`latex=true`)
+
+Add `latex=true` to let readers type the answer in LaTeX (`\frac{\sqrt{3}}{2}`) or in plain math notation (`sqrt(3)/2`). While the reader types, the expression is rendered next to the field with MathJax (or KaTeX, if that is the page's math engine), so they can see what they wrote. The answer is checked by **value**, so any equivalent form is accepted: `\frac{2}{16}`, `0.125` and `1/8` all match `\frac{1}{8}`.
+
+```markdown
+$\cos(\pi/6) =$ {{< qinput "\frac{\sqrt{3}}{2}" latex=true >}}
+
+$\langle S_z\rangle =$ {{< qinput "\frac{\hbar}{2}\cos\theta" latex=true vars="hbar,theta" >}}
+
+{{< qinput "\frac{\hbar}{\sqrt2};;-\frac{\hbar}{\sqrt2}" latex=true vars="hbar" show="\pm\frac{\hbar}{\sqrt2}" >}}
+```
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `latex` | — | `true` turns on LaTeX input. |
+| `sep` | `;;` | Separator between several accepted answers (`\|` is not used, because it is valid LaTeX). |
+| `vars` | none | Comma-separated symbols the answer may contain, e.g. `hbar,theta,omega_0`. Expressions are compared at 8 random points. `e`, `i` and `\pi` are always known. |
+| `check` | `auto` | `auto` / `numeric` / `expr` compare by value; `exact` compares the normalized text only. |
+| `tol` | relative `1e-6` | Absolute tolerance, for answers that may be rounded (`tol="0.01"`). |
+| `show` | first answer | LaTeX shown after a correct answer. |
+| `hints`, `size`, `gate` | | As in the regular `qinput` (`size` defaults to 18). |
+
+Supported: `\frac`, `\dfrac`, `\sqrt`, `\sqrt[n]`, powers and subscripts, implicit multiplication, `\cdot`, `\times`, `\left( \right)`, `|x|`, `!`, trig and hyperbolic functions (including `\sin^2 x`), `\exp`, `\ln`, Greek letters, `\hbar`, complex numbers (`e^{i\pi}`), decimal commas and Unicode symbols (`ħ`, `π`, `√`, `θ`). A typo or an unknown symbol shows a message and does **not** count as an attempt. LaTeX fields work with `qgate` and `pagebypage` like any other `qinput`. See `example-latex.qmd`.
 
 ## Filters (block questions)
 

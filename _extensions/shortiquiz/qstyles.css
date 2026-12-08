@@ -1124,3 +1124,30 @@
     color: var(--bg-color);
     font-weight: bold;
 }
+
+/* qinput latex=true */
+.qlatex__container input {
+    text-align: left;
+    padding-left: 0.5rem;
+    font-family: monospace;
+}
+
+.qlatex__container input::placeholder {
+    text-align: center;
+}
+
+.qlatex__preview {
+    display: inline-block;
+    margin-left: 0.4em;
+    padding: 0 0.45em;
+    border-left: 2px solid var(--primary-color);
+    color: #444;
+    vertical-align: middle;
+}
+
+.qlatex__error {
+    display: inline-block;
+    margin-left: 0.4em;
+    font-size: 0.85em;
+    color: var(--wrong-color);
+}
