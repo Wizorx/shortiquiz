@@ -1217,3 +1217,10 @@
     background: rgba(255, 255, 255, 0.18);
     outline: none;
 }
+
+/* the warning (red) and hint (green) badges fill the height of a tall dropdown */
+.qselectm__container .qinput__warning,
+.qselectm__container .qinput__tooltip {
+    align-self: stretch;
+    height: auto;
+}

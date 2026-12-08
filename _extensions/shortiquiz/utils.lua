@@ -29,7 +29,7 @@ function M.writeEnvironments()
         })
         quarto.doc.add_html_dependency({
             name = "qstyles",
-            version = "1.1",
+            version = "1.2",
             stylesheets = { "qstyles.css", "prism-theme-github-light.css" }
         })
 
