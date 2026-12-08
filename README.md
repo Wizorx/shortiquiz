@@ -110,6 +110,18 @@ $\langle S_z\rangle =$ {{< qinput "\frac{\hbar}{2}\cos\theta" latex=true vars="h
 
 Supported: `\frac`, `\dfrac`, `\sqrt`, `\sqrt[n]`, powers and subscripts, implicit multiplication, `\cdot`, `\times`, `\left( \right)`, `|x|`, `!`, trig and hyperbolic functions (including `\sin^2 x`), `\exp`, `\ln`, Greek letters, `\hbar`, complex numbers (`e^{i\pi}`), decimal commas and Unicode symbols (`ħ`, `π`, `√`, `θ`). A typo or an unknown symbol shows a message and does **not** count as an attempt. LaTeX fields work with `qgate` and `pagebypage` like any other `qinput`. See `example-latex.qmd`.
 
+### `qselect` with LaTeX options (`latex=true`)
+
+A native `<select>` can only show plain text, so with `latex=true` `qselect` draws its own dropdown whose options are typeset by MathJax (with the page's macros). Options are separated by `;;`, so `|` can be used in kets; the first option is the correct one and the options are shuffled. An option is math as a whole, unless it contains `$...$`: then it is text with inline math.
+
+```markdown
+$\hat S_+|-\rangle =$ {{< qselect "\hbar\,|+\rangle;; 0;; \hbar\,|-\rangle;; \frac{\hbar}{2}|+\rangle" latex=true >}}
+
+The measurement gives {{< qselect "only $2\hbar^2$;; $0$ or $2\hbar^2$;; $\hbar^2$" latex=true gate="g2" >}}
+```
+
+Options: `sep` (default `;;`), `show` (LaTeX shown after a correct answer; default: the correct option), `gate`. Works with `qgate` and `pagebypage` like a regular `qselect`.
+
 ## Filters (block questions)
 
 To use block questions, you need to connect the `shortiquiz` filter (to the entire project or to a specific page).

@@ -252,6 +252,52 @@ function registerSQComponents() {
         },
     }));
 
+    // qselect latex=true: custom dropdown whose options are typeset by MathJax
+    Alpine.data("qselectmath", () => ({
+        open: false,
+        chosen: null,
+        isCorrect: false,
+        attempt: 0,
+        isShakeHead: false,
+        correct: 0,
+        gate: "",
+        get answerVisibility() {
+            return this.isCorrect;
+        },
+        get questionVisibility() {
+            return !this.isCorrect;
+        },
+        get wrong() {
+            return this.chosen !== null && !this.isCorrect;
+        },
+        init() {
+            this.correct = parseInt(this.$el.dataset.correct, 10);
+            this.gate = this.$el.dataset.gate || "";
+        },
+        pick(i) {
+            this.open = false;
+            const option = this.$root.querySelector('.qselectm__option[data-i="' + i + '"]');
+            if (option) this.$refs.label.innerHTML = option.innerHTML;
+            if (i === this.chosen) return;
+            this.chosen = i;
+            this.attempt++;
+            this.isCorrect = i === this.correct;
+            if (!this.isCorrect) this.shake();
+            this.$dispatch("answer-notification", {
+                isCorrect: this.isCorrect,
+                type: "qselect",
+                gate: this.gate,
+                attempt: this.attempt,
+            });
+        },
+        shake() {
+            this.isShakeHead = true;
+            setTimeout(() => {
+                this.isShakeHead = false;
+            }, 600);
+        },
+    }));
+
     Alpine.data("qnext", (gate = "") => ({
         isVisible: true,
         options: {

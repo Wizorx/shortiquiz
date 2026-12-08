@@ -1151,3 +1151,69 @@
     font-size: 0.85em;
     color: var(--wrong-color);
 }
+
+/* qselect latex=true */
+.qselectm__container {
+    height: auto;
+    min-height: 1.4em;
+}
+
+.qselectm__wrap {
+    position: relative;
+    display: inline-block;
+}
+
+.qselectm__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 1.4em;
+    padding: 0.1em 0.4em;
+    border: none;
+    background: transparent;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.qselectm__caret {
+    font-size: 0.8em;
+}
+
+.qselectm__list {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 0.2em);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    min-width: 100%;
+    width: max-content;
+    max-width: 80vw;
+    background: var(--primary-color);
+    border-radius: var(--border-radius);
+    box-shadow: var(--input-shadow);
+    overflow: hidden;
+}
+
+.qselectm__option {
+    display: block;
+    text-align: left;
+    padding: 0.35em 0.6em;
+    border: none;
+    border-bottom: 1px dotted white;
+    background: transparent;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.qselectm__option:last-child {
+    border-bottom: none;
+}
+
+.qselectm__option:hover,
+.qselectm__option:focus-visible {
+    background: rgba(255, 255, 255, 0.18);
+    outline: none;
+}

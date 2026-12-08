@@ -27,6 +27,20 @@ $\langle S_z \rangle$ for a spin-1/2 along direction $\theta$:
 Two accepted answers, separated by `;;`:
 {{< qinput "\frac{\hbar}{\sqrt2};;-\frac{\hbar}{\sqrt2}" latex=true vars="hbar" show="\pm\frac{\hbar}{\sqrt2}" >}}
 
+## Dropdown with LaTeX options
+
+Add `latex=true` to `qselect`. Options are separated by `;;` (so `|` can be used in kets); the first one is correct.
+
+$\langle S_x \rangle$ in the state $|+\rangle_z$ is {{< qselect "0;; \frac{\hbar}{2};; -\frac{\hbar}{2};; \frac{\hbar}{\sqrt2}" latex=true >}}
+
+$\hat S_+ |-\rangle =$ {{< qselect "\hbar\,|+\rangle;; 0;; \hbar\,|-\rangle;; \frac{\hbar}{2}|+\rangle" latex=true >}}
+
+Text with inline math: the measurement of $\hat L^2$ gives {{< qselect "only $2\hbar^2$;; $0$ or $2\hbar^2$;; $\hbar^2$" latex=true gate="g2" >}}
+
+::: {.qgate name="g2"}
+Unlocked by the dropdown above.
+:::
+
 ## Exact match
 
 Type the exponent form exactly: {{< qinput "x^{2}" latex=true check="exact" >}}

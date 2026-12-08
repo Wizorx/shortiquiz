@@ -75,11 +75,77 @@ local function latexInput(args, kwargs)
   return pandoc.RawInline('html', html)
 end
 
+-- An option of qselect latex=true as HTML for MathJax: the whole option is
+-- math, unless it contains $...$, in which case it is text with inline math.
+local function latexOptionHtml(opt)
+  local escaped = utils.escapeAttr(opt)
+  if string.find(opt, "%$") then
+    return (string.gsub(escaped, "%$(.-)%$", "\\(%1\\)"))
+  end
+  return "\\(" .. escaped .. "\\)"
+end
+
+-- qselect with latex=true: a custom dropdown (a native <select> can only show
+-- plain text), whose options are typeset by MathJax with the page's macros.
+--
+--   {{< qselect "\frac{\hbar}{2};; -\frac{\hbar}{2};; \hbar;; 0" latex=true >}}
+--   {{< qselect "only $l = 1$;; $l = 0$ and $l = 2$" latex=true >}}
+--
+-- The first option is the correct one. kwargs: sep (default ";;"), show, gate.
+local function latexSelect(args, kwargs)
+  local raw = pandoc.utils.stringify(args[1] or "")
+  local sep = pandoc.utils.stringify(kwargs["sep"])
+  if sep == "" then sep = ";;" end
+  local options = utils.splitPlain(raw, sep)
+  local show = pandoc.utils.stringify(kwargs["show"])
+  local g = pandoc.utils.stringify(kwargs["gate"])
+
+  local order = {}
+  for i = 1, #options do order[i] = i end
+  utils.ShuffleInPlace(order)
+  local correct = 0
+  for pos, i in ipairs(order) do
+    if i == 1 then correct = pos - 1 end
+  end
+
+  local html = [[
+    <span class="qselectm" x-data="qselectmath"
+      data-gate="]] .. utils.escapeAttr(g) .. [["
+      data-correct="]] .. correct .. [[">
+    <span class="qinput__container qselectm__container" x-show="questionVisibility" x-transition>
+      <span class="qselectm__wrap" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+        <button type="button" class="qselectm__button" x-on:click="open = !open"
+          aria-haspopup="listbox" :aria-expanded="open">
+          <span class="qselectm__label" x-ref="label">???</span><span class="qselectm__caret" aria-hidden="true">▾</span>
+        </button>
+        <span class="qselectm__list" role="listbox" x-show="open" x-cloak x-transition.origin.top>]]
+
+  for pos, i in ipairs(order) do
+    html = html .. [[<button type="button" role="option" class="qselectm__option" data-i="]] .. (pos - 1) ..
+      [[" x-on:click="pick(]] .. (pos - 1) .. [[)">]] .. latexOptionHtml(options[i]) .. [[</button>]]
+  end
+
+  local answerHtml = latexOptionHtml(show ~= "" and show or (options[1] or ""))
+
+  html = html .. [[</span>
+      </span>
+      <span class="qinput__warning" x-show="wrong" x-cloak x-transition> <span :class="{ 'shake-head': isShakeHead }">x</span> </span>
+    </span>
+    <span :class="attempt === 1 ? 'q__answer_first_try' : 'q__answer'" x-show="answerVisibility" x-cloak x-transition.delay.200ms>]] ..
+      answerHtml .. [[</span>
+    </span>]]
+
+  return pandoc.RawInline('html', html)
+end
+
 
 return {
   ['qselect'] = function(args, kwargs, meta)
     -- TODO добавить выбор стиля: обычный текст или моноширный.
     utils.writeEnvironments()
+    if pandoc.utils.stringify(kwargs["latex"]) == "true" then
+      return latexSelect(args, kwargs)
+    end
     local optionsStr = utils.escapeHtmlDataAttribute(pandoc.utils.stringify(args[1]))
 
     local showText = utils.escapeHtmlDataAttribute(pandoc.utils.stringify(kwargs["show"]))
