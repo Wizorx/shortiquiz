@@ -12,7 +12,7 @@ function M.writeEnvironments()
         
         quarto.doc.add_html_dependency({
             name = "sq-components",
-            version = "1.0.0",
+            version = "1.1.0",
             scripts = {
                 { path = "plain-draggable.min.js" },
                 { path = "latex-math.js" },
@@ -29,7 +29,7 @@ function M.writeEnvironments()
         })
         quarto.doc.add_html_dependency({
             name = "qstyles",
-            version = "1",
+            version = "1.1",
             stylesheets = { "qstyles.css", "prism-theme-github-light.css" }
         })
 
