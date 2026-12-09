@@ -230,11 +230,7 @@ function registerSQComponents() {
             this.answer = val;
             this.attempt++;
             this.isCorrect = correct;
-            if (correct) {
-                this.$nextTick(() =>
-                    QLatex.render(this.$refs.answer, this.cfg.show)
-                );
-            } else {
+            if (!correct) {
                 this.shake();
             }
             this.$dispatch("answer-notification", {
@@ -252,7 +248,7 @@ function registerSQComponents() {
         },
     }));
 
-    // qselect latex=true: custom dropdown whose options are typeset by MathJax
+    // qselect latex=true: custom dropdown whose options are typeset by the page (MathJax or KaTeX)
     Alpine.data("qselectmath", () => ({
         open: false,
         chosen: null,

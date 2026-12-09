@@ -480,6 +480,23 @@
     // ------------------------------------------------------------------
     // rendering (MathJax 3, KaTeX, or plain text)
     // ------------------------------------------------------------------
+    // KaTeX: macros the page defined with \gdef (e.g. \ket), so the live
+    // preview knows them too. KaTeX keeps each formula's source in a TeX
+    // annotation, so the definitions are read back from there once.
+    let macros = null;
+    function pageMacros() {
+        if (macros) return macros;
+        macros = {};
+        document.querySelectorAll('annotation[encoding="application/x-tex"]').forEach((a) => {
+            const src = a.textContent;
+            if (/\\(gdef|global|newcommand|renewcommand|def)\b/.test(src)) {
+                try { global.katex.renderToString(src, { throwOnError: false, globalGroup: true, macros }); }
+                catch (e) { /* ignore */ }
+            }
+        });
+        return macros;
+    }
+
     let chain = Promise.resolve();
     function render(el, tex) {
         if (!el) return;
@@ -493,7 +510,7 @@
             return chain;
         }
         if (global.katex && typeof global.katex.render === "function") {
-            try { global.katex.render(tex, el, { throwOnError: false }); }
+            try { global.katex.render(tex, el, { throwOnError: false, macros: pageMacros() }); }
             catch (e) { el.textContent = tex; }
             return Promise.resolve();
         }

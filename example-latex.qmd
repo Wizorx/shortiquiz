@@ -3,7 +3,7 @@ title: "LaTeX answers"
 lang: en
 format:
   html:
-    html-math-method: mathjax
+    html-math-method: katex
 filters:
   - shortiquiz
 ---

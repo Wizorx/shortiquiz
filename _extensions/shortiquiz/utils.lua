@@ -12,7 +12,7 @@ function M.writeEnvironments()
         
         quarto.doc.add_html_dependency({
             name = "sq-components",
-            version = "1.1.0",
+            version = "1.2.0",
             scripts = {
                 { path = "plain-draggable.min.js" },
                 { path = "latex-math.js" },
@@ -156,6 +156,38 @@ function M.escapeAttr(str)
         ["'"] = "&#39;",
     }
     return (str:gsub("[&<>\"']", map))
+end
+
+-- The document's math engine ("mathjax", "katex", ...), from the writer options.
+local function mathMethod()
+    local m = PANDOC_WRITER_OPTIONS and PANDOC_WRITER_OPTIONS.html_math_method
+    if type(m) == "table" then m = m.method end
+    return tostring(m or "mathjax"):lower()
+end
+
+-- Inline math written the way Pandoc writes it for the document's math engine,
+-- so the page's own renderer (MathJax or Quarto's KaTeX loader) typesets it,
+-- with the page's macros.
+function M.mathSpan(tex)
+    local esc = M.escapeAttr(tex)
+    if mathMethod() == "katex" then
+        return '<span class="math inline">' .. esc .. '</span>'
+    end
+    return '<span class="math inline">\\(' .. esc .. '\\)</span>'
+end
+
+-- Text with $...$ inline math, as HTML.
+function M.textWithMath(str)
+    local out, pos = {}, 1
+    while true do
+        local s, e, tex = string.find(str, "%$(.-)%$", pos)
+        if not s then break end
+        table.insert(out, M.escapeAttr(string.sub(str, pos, s - 1)))
+        table.insert(out, M.mathSpan(tex))
+        pos = e + 1
+    end
+    table.insert(out, M.escapeAttr(string.sub(str, pos)))
+    return table.concat(out)
 end
 
 return M

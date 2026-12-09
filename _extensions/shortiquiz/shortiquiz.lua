@@ -69,24 +69,25 @@ local function latexInput(args, kwargs)
   html = html .. [[</span>
     <span class="qlatex__preview" x-ref="preview" x-show="questionVisibility && draft.trim() !== ''" x-cloak></span>
     <span class="qlatex__error" x-show="questionVisibility && errorMessage !== ''" x-text="errorMessage" x-cloak></span>
-    <span :class="attempt === 1 ? 'q__answer_first_try' : 'q__answer'" x-ref="answer" x-show="answerVisibility" x-cloak x-transition.delay.200ms></span>
+    <span :class="attempt === 1 ? 'q__answer_first_try' : 'q__answer'" x-ref="answer" x-show="answerVisibility" x-cloak x-transition.delay.200ms>]] ..
+      utils.mathSpan(show) .. [[</span>
     </span>]]
 
   return pandoc.RawInline('html', html)
 end
 
--- An option of qselect latex=true as HTML for MathJax: the whole option is
--- math, unless it contains $...$, in which case it is text with inline math.
+-- An option of qselect latex=true as HTML: the whole option is math, unless
+-- it contains $...$, in which case it is text with inline math. The math is
+-- typeset by the page's engine (MathJax or KaTeX), with the page's macros.
 local function latexOptionHtml(opt)
-  local escaped = utils.escapeAttr(opt)
   if string.find(opt, "%$") then
-    return (string.gsub(escaped, "%$(.-)%$", "\\(%1\\)"))
+    return utils.textWithMath(opt)
   end
-  return "\\(" .. escaped .. "\\)"
+  return utils.mathSpan(opt)
 end
 
 -- qselect with latex=true: a custom dropdown (a native <select> can only show
--- plain text), whose options are typeset by MathJax with the page's macros.
+-- plain text), whose options are typeset by the page's math engine.
 --
 --   {{< qselect "\frac{\hbar}{2};; -\frac{\hbar}{2};; \hbar;; 0" latex=true >}}
 --   {{< qselect "only $l = 1$;; $l = 0$ and $l = 2$" latex=true >}}
